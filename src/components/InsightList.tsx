@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react'
 import { motion } from 'motion/react'
 import { AlertOctagon, AlertTriangle, CheckCircle2, Info, MousePointerClick } from 'lucide-react'
 import type { Insight } from '../lib/insights'
@@ -29,8 +30,18 @@ export function InsightList({ items, cols = 'md:grid-cols-2 2xl:grid-cols-4' }: 
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            onClick={apply}
-            className={`card relative overflow-hidden p-4 ${f ? 'cursor-pointer transition hover:-translate-y-0.5' : ''}`}
+            {...(f
+              ? {
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-pressed': filters[f.key].includes(f.value),
+                  onClick: apply,
+                  onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
+                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); apply() }
+                  },
+                }
+              : {})}
+            className={`card relative overflow-hidden p-4 ${f ? 'cursor-pointer transition outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand' : ''}`}
           >
             <span className="absolute inset-y-0 left-0 w-1" style={{ background: t.c }} />
             <div className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: t.c }}>

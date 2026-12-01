@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart, HeatmapChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent, VisualMapComponent, MarkLineComponent, DataZoomComponent } from 'echarts/components'
@@ -22,13 +22,45 @@ export const palette = () => ({
   surface: css('--surface'),
 })
 
+/** O Panel informa o título do quadro; o gráfico dentro dele usa esse título como nome para leitores de tela. */
+export const ChartTitleContext = createContext('')
+
+type Pt = number | { name?: string; value?: unknown } | undefined
+const MAX_PTS = 12
+const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+
+/** Resume os dados do gráfico em texto (os valores que a imagem mostra), para quem não enxerga o canvas. */
+function describeOption(option: EChartsCoreOption): string {
+  const o = option as { xAxis?: unknown; yAxis?: unknown; series?: unknown }
+  const first = <T,>(a: T | T[] | undefined) => (Array.isArray(a) ? a[0] : a)
+  const axis = (a: unknown) => first(a as { type?: string; data?: unknown[] } | undefined)
+  const x = axis(o.xAxis), y = axis(o.yAxis)
+  const cats = (x?.type === 'category' ? x.data : y?.type === 'category' ? y.data : undefined) as string[] | undefined
+  const series = ((Array.isArray(o.series) ? o.series : [o.series]) as { type?: string; name?: string; silent?: boolean; data?: Pt[] }[]).filter((s) => s && !s.silent && Array.isArray(s.data) && s.data.length)
+  if (!series.length) return ''
+  if (series.some((s) => s.type === 'heatmap')) return 'Mapa de calor com a quantidade por mês e por base.'
+  return series.map((s) => {
+    const pts = s.data!.map((d, i) => {
+      const name = typeof d === 'object' && d?.name ? d.name : cats?.[i] ?? ''
+      const raw = typeof d === 'object' ? d?.value : d
+      return typeof raw === 'number' ? `${name ? `${name}: ` : ''}${num(raw)}` : ''
+    }).filter(Boolean)
+    const more = pts.length > MAX_PTS ? ` e mais ${pts.length - MAX_PTS}` : ''
+    return `${s.name ? `${s.name} — ` : ''}${pts.slice(0, MAX_PTS).join('; ')}${more}.`
+  }).join(' ')
+}
+
 interface Props {
   option: EChartsCoreOption
   height?: number | string
   onPick?: (name: string, params: { seriesName?: string; data?: unknown }) => void
+  /** nome do gráfico para leitores de tela; padrão: título do Panel que o contém */
+  label?: string
 }
 
-export function Chart({ option, height = 260, onPick }: Props) {
+export function Chart({ option, height = 260, onPick, label }: Props) {
+  const title = useContext(ChartTitleContext)
+  const aria = useMemo(() => [label ?? title ?? '', describeOption(option)].filter(Boolean).join('. '), [label, title, option])
   const el = useRef<HTMLDivElement>(null)
   const inst = useRef<ECharts | null>(null)
   const pick = useRef(onPick)
@@ -71,5 +103,5 @@ export function Chart({ option, height = 260, onPick }: Props) {
     )
   }, [option, theme])
 
-  return <div ref={el} style={{ height, width: '100%', cursor: onPick ? 'pointer' : 'default' }} />
+  return <div ref={el} role="img" aria-label={aria || 'Gráfico'} style={{ height, width: '100%', cursor: onPick ? 'pointer' : 'default' }} />
 }

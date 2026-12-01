@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 
 export interface Col<T> {
@@ -49,17 +49,27 @@ export function DataTable<T>({
                   onClick={() => c.sort && setSort((s) => ({ key: c.key, dir: s?.key === c.key && s.dir === 'desc' ? 'asc' : 'desc' }))}
                   aria-sort={sort?.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
-                  <span className="inline-flex items-center gap-1">
-                    {c.label}
-                    {sort?.key === c.key && (sort.dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}
-                  </span>
+                  {/* o clique vale na célula inteira (onClick do th); o botão só dá foco e leitura por teclado, e Enter/Espaço chegam ao th como clique */}
+                  {c.sort ? (
+                    <button type="button" className="sort-btn" aria-label={`Ordenar por ${c.label}`}>
+                      {c.label}
+                      {sort?.key === c.key && (sort.dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1">{c.label}</span>
+                  )}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {sorted.map((r) => (
-              <tr key={rowKey(r)} onClick={() => onRow?.(r)} className={onRow ? 'cursor-pointer' : ''} style={activeRow?.(r) ? { background: 'color-mix(in srgb, var(--brand) 10%, transparent)' } : undefined}>
+              <tr
+                key={rowKey(r)}
+                onClick={() => onRow?.(r)}
+                {...(onRow ? { tabIndex: 0, onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRow(r) } } } : {})}
+                className={onRow ? 'cursor-pointer' : ''}
+                style={activeRow?.(r) ? { background: 'color-mix(in srgb, var(--brand) 10%, transparent)' } : undefined}>
                 {cols.map((c) => (
                   <td key={c.key} style={{ textAlign: c.align }}>{c.render(r)}</td>
                 ))}

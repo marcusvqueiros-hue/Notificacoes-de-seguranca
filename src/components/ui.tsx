@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { animate, motion } from 'motion/react'
 import { X } from 'lucide-react'
+import { ChartTitleContext } from './Chart'
 
 export function useCountUp(value: number, format: (v: number) => string) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -109,7 +110,7 @@ export function Panel({
         </div>
         {action}
       </header>
-      <div className="min-h-0 flex-1 px-2 pb-2">{children}</div>
+      <div className="min-h-0 flex-1 px-2 pb-2"><ChartTitleContext.Provider value={title}>{children}</ChartTitleContext.Provider></div>
     </motion.section>
   )
 }
