@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart, HeatmapChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent, VisualMapComponent, MarkLineComponent, DataZoomComponent } from 'echarts/components'
@@ -56,9 +56,11 @@ interface Props {
   onPick?: (name: string, params: { seriesName?: string; data?: unknown }) => void
   /** nome do gráfico para leitores de tela; padrão: título do Panel que o contém */
   label?: string
+  /** monta já, sem esperar o gráfico chegar perto da área visível (usado na renderização fora da tela das fotografias) */
+  eager?: boolean
 }
 
-export function Chart({ option, height = 260, onPick, label }: Props) {
+export function Chart({ option, height = 260, onPick, label, eager }: Props) {
   const title = useContext(ChartTitleContext)
   const aria = useMemo(() => [label ?? title ?? '', describeOption(option)].filter(Boolean).join('. '), [label, title, option])
   const el = useRef<HTMLDivElement>(null)
@@ -66,8 +68,18 @@ export function Chart({ option, height = 260, onPick, label }: Props) {
   const pick = useRef(onPick)
   pick.current = onPick
   const theme = useStore((s) => s.theme)
+  // gráficos fora da tela só são montados quando chegam perto dela (a Visão geral tem 8 de uma vez)
+  const [ready, setReady] = useState(!!eager || typeof IntersectionObserver === 'undefined')
 
   useEffect(() => {
+    if (ready) return
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setReady(true) }, { rootMargin: '400px' })
+    io.observe(el.current!)
+    return () => io.disconnect()
+  }, [ready])
+
+  useEffect(() => {
+    if (!ready) return
     const chart = echarts.init(el.current!, undefined, { renderer: 'canvas' })
     inst.current = chart
     chart.on('click', (p) => {
@@ -79,8 +91,9 @@ export function Chart({ option, height = 260, onPick, label }: Props) {
     return () => {
       ro.disconnect()
       chart.dispose()
+      inst.current = null
     }
-  }, [])
+  }, [ready])
 
   useEffect(() => {
     const p = palette()
@@ -101,7 +114,7 @@ export function Chart({ option, height = 260, onPick, label }: Props) {
       },
       true,
     )
-  }, [option, theme])
+  }, [option, theme, ready])
 
   return <div ref={el} role="img" aria-label={aria || 'Gráfico'} style={{ height, width: '100%', cursor: onPick ? 'pointer' : 'default' }} />
 }

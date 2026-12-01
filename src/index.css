@@ -16,6 +16,11 @@
   --warn: #d97706;
   --bad: #dc2626;
   --info: #2563eb;
+  /* tons para TEXTO sobre fundo claro: ≥4,5:1 sobre branco e sobre as próprias tintas translúcidas */
+  --good-ink: #166534;
+  --warn-ink: #92400e;
+  --bad-ink: #b91c1c;
+  --info-ink: #1d4ed8;
   --shadow: 0 1px 2px rgb(60 20 30 / 0.06), 0 8px 24px -12px rgb(60 20 30 / 0.18);
   color-scheme: light;
 }
@@ -33,6 +38,10 @@
   --warn: #fbbf24;
   --bad: #fb7185;
   --info: #60a5fa;
+  --good-ink: #34d399;
+  --warn-ink: #fbbf24;
+  --bad-ink: #fb7185;
+  --info-ink: #60a5fa;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
@@ -51,6 +60,10 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-info: var(--info);
+  --color-good-ink: var(--good-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-info-ink: var(--info-ink);
   --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --shadow-card: var(--shadow);
@@ -73,6 +86,33 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
+/* Foco de teclado: anel na cor da marca em tudo que se opera (campos .input têm o próprio anel) */
+:where(button, a, summary, select, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Telas de toque e celulares: alvos de 44 px nos comandos principais */
+@media (pointer: coarse), (max-width: 640px) {
+  .btn,
+  nav button,
+  select.input,
+  .tap {
+    min-height: 44px;
+  }
+  .btn {
+    min-width: 44px;
+    justify-content: center;
+  }
+  aside .flex-wrap > button {
+    min-height: 36px;
+  }
+  .tap {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 ::selection {
   background: color-mix(in srgb, var(--brand) 30%, transparent);
 }

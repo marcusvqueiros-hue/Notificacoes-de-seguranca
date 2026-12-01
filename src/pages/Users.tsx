@@ -11,7 +11,7 @@ import type { AppUser, AppUserInput } from '../lib/types'
 const blank = (): AppUserInput => ({ username: '@', nome: '', role: 'viewer', chapa: null, funcao: '', base: '', processo: '', gerencia: '', ativo: true, senha: '' })
 
 const RoleBadge = ({ role }: { role: AppUser['role'] }) => (
-  <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${role === 'admin' ? 'bg-brand/15 text-brand' : 'bg-info/15 text-info'}`}>{role === 'admin' ? 'ADMIN' : 'VISUALIZAÇÃO'}</span>
+  <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${role === 'admin' ? 'bg-brand/15 text-brand' : 'bg-info/15 text-info-ink'}`}>{role === 'admin' ? 'ADMIN' : 'VISUALIZAÇÃO'}</span>
 )
 
 function UserForm({ initial, isNew, onSave, onCancel }: { initial: AppUserInput; isNew: boolean; onSave: (u: AppUserInput) => Promise<void>; onCancel: () => void }) {
@@ -53,7 +53,7 @@ function UserForm({ initial, isNew, onSave, onCancel }: { initial: AppUserInput;
           <option value="nao">Inativo (sem acesso)</option>
         </select>
       </Field>
-      <p className="col-span-2 text-[11px] text-muted md:col-span-4">Visualização: acessa os painéis. Administrador: também cadastra notificações e gerencia usuários.</p>
+      <p className="col-span-2 text-xs text-muted md:col-span-4">Visualização: acessa os painéis. Administrador: também cadastra notificações e gerencia usuários.</p>
       <div className="col-span-2 mt-1 flex justify-end gap-2 md:col-span-4">
         <button type="button" className="btn" onClick={onCancel}>Cancelar</button>
         <button className="btn btn-primary" disabled={busy}>{busy && <Loader2 size={15} className="animate-spin" />} Salvar</button>
@@ -137,7 +137,7 @@ export function Users() {
     { key: 'base', label: 'Base', render: (u) => u.base || '—', sort: (u) => u.base },
     { key: 'ger', label: 'Gerência', render: (u) => u.gerencia || '—', sort: (u) => u.gerencia },
     { key: 'role', label: 'Perfil', align: 'center', render: (u) => <RoleBadge role={u.role} />, sort: (u) => u.role },
-    { key: 'st', label: 'Situação', align: 'center', render: (u) => <span className={`text-[11px] font-semibold ${u.ativo ? 'text-good' : 'text-muted'}`}>{u.ativo ? 'Ativo' : 'Inativo'}</span>, sort: (u) => (u.ativo ? 1 : 0) },
+    { key: 'st', label: 'Situação', align: 'center', render: (u) => <span className={`text-xs font-semibold ${u.ativo ? 'text-good-ink' : 'text-muted'}`}>{u.ativo ? 'Ativo' : 'Inativo'}</span>, sort: (u) => (u.ativo ? 1 : 0) },
     {
       key: 'ua', label: 'Último acesso', align: 'center',
       render: (u) => (u.ultimoAcesso ? <span className="whitespace-nowrap tabular-nums">{fmtDateTime(u.ultimoAcesso)}</span> : <span className="text-xs text-muted">Nunca acessou</span>),
@@ -149,7 +149,7 @@ export function Users() {
         <span className="inline-flex gap-1">
           <button className="rounded-lg p-1.5 text-muted hover:bg-surface2 hover:text-ink" aria-label="Editar" onClick={() => setEdit({ u: { ...u, senha: '' }, isNew: false })}><Pencil size={14} /></button>
           {u.username.toLowerCase() !== session!.username.toLowerCase() && (
-            <button className="rounded-lg p-1.5 text-muted hover:bg-bad/10 hover:text-bad" aria-label="Excluir" onClick={() => setDel(u)}><Trash2 size={14} /></button>
+            <button className="rounded-lg p-1.5 text-muted hover:bg-bad/10 hover:text-bad-ink" aria-label="Excluir" onClick={() => setDel(u)}><Trash2 size={14} /></button>
           )}
         </span>
       ),
@@ -199,7 +199,7 @@ export function Users() {
       <Modal open={!!imp} onClose={() => !busy && setImp(null)} title="Importar usuários">
         {imp && (
           <div className="space-y-3 text-sm">
-            <p><b>{imp.users.length}</b> usuários na planilha: <b className="text-good">{imp.fresh} novos</b> e <b>{imp.existing} já cadastrados</b>{imp.invalid ? <>, <span className="text-bad">{imp.invalid} linhas inválidas ignoradas</span></> : null}.</p>
+            <p><b>{imp.users.length}</b> usuários na planilha: <b className="text-good-ink">{imp.fresh} novos</b> e <b>{imp.existing} já cadastrados</b>{imp.invalid ? <>, <span className="text-bad-ink">{imp.invalid} linhas inválidas ignoradas</span></> : null}.</p>
             <ul className="list-disc space-y-1 pl-5 text-xs text-muted">
               <li>Novos usuários entram com perfil <b>Visualização</b> (ou o perfil da coluna PERFIL, se existir).</li>
               <li>Quem já existe tem apenas os dados cadastrais atualizados; <b>perfil e senha são mantidos</b>.</li>

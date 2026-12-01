@@ -65,34 +65,34 @@ export function SlidePanel({ rows, title, subtitle, dim, logo }: { rows: Notific
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-3.5">
         <Cell title="Quantidade de notificações por mês">
-          <Chart height="100%" option={still(areaOption(p, labels, m.map((x) => x.itens), [], fmtNum, p.brand, 'Itens'))} />
+          <Chart eager height="100%" option={still(areaOption(p, labels, m.map((x) => x.itens), [], fmtNum, p.brand, 'Itens'))} />
         </Cell>
         <Cell title="Valor de multa por mês">
-          <Chart height="100%" option={still(areaOption(p, labels, m.map((x) => x.valor), [], (v) => fmtBRL(v), p.accent, 'Multa'))} />
+          <Chart eager height="100%" option={still(areaOption(p, labels, m.map((x) => x.valor), [], (v) => fmtBRL(v), p.accent, 'Multa'))} />
         </Cell>
         <Cell title="Ranking de não conformidades (itens)">
-          <Chart height="100%" option={still(hbarOption(p, nc, 'itens', [], 7, p.brand, 46))} />
+          <Chart eager height="100%" option={still(hbarOption(p, nc, 'itens', [], 7, p.brand, 46))} />
         </Cell>
         {dim === 'gerencia' ? (
           <Cell title="Valor de multa por coordenador">
-            <Chart height="100%" option={still(hbarOption(p, coord, 'valor', [], 7, p.warn, 30))} />
+            <Chart eager height="100%" option={still(hbarOption(p, coord, 'valor', [], 7, p.warn, 30))} />
           </Cell>
         ) : (
           <Cell title="Notificações por gerência">
-            <Chart height="100%" option={still(stackedOption(p, ger, []))} />
+            <Chart eager height="100%" option={still(stackedOption(p, ger, []))} />
           </Cell>
         )}
         {dim === 'base' ? (
           <Cell title="Valor de multa por coordenador">
-            <Chart height="100%" option={still(hbarOption(p, coord, 'valor', [], 7, p.warn, 30))} />
+            <Chart eager height="100%" option={still(hbarOption(p, coord, 'valor', [], 7, p.warn, 30))} />
           </Cell>
         ) : (
           <Cell title="Notificações por base">
-            <Chart height="100%" option={still(stackedOption(p, base, []))} />
+            <Chart eager height="100%" option={still(stackedOption(p, base, []))} />
           </Cell>
         )}
         <Cell title="Ranking de notificações por equipe (itens)">
-          <Chart height="100%" option={still(hbarOption(p, eq, 'itens', [], 7, '#8b5cf6', 30))} />
+          <Chart eager height="100%" option={still(hbarOption(p, eq, 'itens', [], 7, '#8b5cf6', 30))} />
         </Cell>
       </div>
       <footer className="flex h-5 shrink-0 items-center justify-between text-[13px] text-muted">

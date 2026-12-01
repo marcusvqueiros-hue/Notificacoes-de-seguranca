@@ -80,7 +80,7 @@ export function PdfSlot({ label, kind, anchor, count, hint, value, onChange, tok
             {saved.map((a) => {
               const removed = value.removeIds.includes(a.id)
               return (
-                <li key={a.id} className={`${row} ${removed ? 'bg-bad/10 text-bad line-through opacity-70' : 'bg-info/15 text-info'}`}>
+                <li key={a.id} className={`${row} ${removed ? 'bg-bad/10 text-bad-ink line-through opacity-70' : 'bg-info/15 text-info-ink'}`}>
                   {isImg(a.nome) ? <FileImage size={14} className="shrink-0" /> : <FileText size={14} className="shrink-0" />}
                   <span className="min-w-0 flex-1 truncate" title={a.nome}>{a.nome} · {fmtSize(a.tamanho)}</span>
                   {removed ? (
@@ -88,14 +88,14 @@ export function PdfSlot({ label, kind, anchor, count, hint, value, onChange, tok
                   ) : (
                     <>
                       <button type="button" className="shrink-0 hover:text-ink" title="Ver arquivo" aria-label={`Ver ${a.nome}`} onClick={() => void view(a.id)}><ExternalLink size={14} /></button>
-                      <button type="button" className="shrink-0 hover:text-bad" title="Remover arquivo" aria-label={`Remover ${a.nome}`} onClick={() => onChange({ ...value, removeIds: [...value.removeIds, a.id] })}><Trash2 size={14} /></button>
+                      <button type="button" className="shrink-0 hover:text-bad-ink" title="Remover arquivo" aria-label={`Remover ${a.nome}`} onClick={() => onChange({ ...value, removeIds: [...value.removeIds, a.id] })}><Trash2 size={14} /></button>
                     </>
                   )}
                 </li>
               )
             })}
             {value.add.map((f, i) => (
-              <li key={`${f.name}-${i}`} className={`${row} bg-good/15 text-good`}>
+              <li key={`${f.name}-${i}`} className={`${row} bg-good/15 text-good-ink`}>
                 {isImageFile(f) ? <FileImage size={14} className="shrink-0" /> : <FileText size={14} className="shrink-0" />}
                 <span className="min-w-0 flex-1 truncate" title={f.name}>{f.name} · {fmtSize(f.size)} <em className="font-normal not-italic opacity-80">(novo)</em></span>
                 <button type="button" className="shrink-0 hover:text-ink" title="Desfazer" aria-label={`Desfazer ${f.name}`} onClick={() => onChange({ ...value, add: value.add.filter((_, j) => j !== i) })}><X size={14} /></button>
@@ -108,11 +108,11 @@ export function PdfSlot({ label, kind, anchor, count, hint, value, onChange, tok
             <Paperclip size={14} /> {busy ? 'Preparando…' : total ? 'Adicionar mais arquivos' : 'Anexar PDF ou imagem'}
             <input type="file" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png" hidden onChange={(e) => { void pick(e.target.files); e.target.value = '' }} />
           </label>
-          {total > 0 && <span className="text-[11px] text-muted">{total} de {ANEXOS_MAX} arquivos da {noun}</span>}
+          {total > 0 && <span className="text-xs text-muted">{total} de {ANEXOS_MAX} arquivos da {noun}</span>}
         </div>
-        {kind === 'notificacao' && !anchor && value.add.length > 0 && <p className="mt-2 text-xs text-warn">Preencha o nº da notificação: os arquivos são gravados junto com ele.</p>}
-        {hint && <p className="mt-2 text-[11px] text-muted">{hint}</p>}
-        {err && <p role="alert" className="mt-2 text-xs text-bad">{err}</p>}
+        {kind === 'notificacao' && !anchor && value.add.length > 0 && <p className="mt-2 text-xs text-warn-ink">Preencha o nº da notificação: os arquivos são gravados junto com ele.</p>}
+        {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}
+        {err && <p role="alert" className="mt-2 text-xs text-bad-ink">{err}</p>}
       </div>
     </div>
   )

@@ -57,7 +57,7 @@ export function MultiSelect({ label, options, value, onChange, allLabel = 'Todas
             <Search size={13} className="absolute top-1/2 left-2.5 -translate-y-1/2 text-muted" />
             <input autoFocus className="input !py-1.5 !pl-8 text-xs" placeholder="Buscar…" aria-label={`Buscar em ${label}`} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <div className="mb-1.5 flex items-center justify-between px-1 text-[11px]">
+          <div className="mb-1.5 flex items-center justify-between px-1 text-xs">
             <span className="text-muted">{value.length ? `${value.length} marcada${value.length > 1 ? 's' : ''}` : 'Nenhuma marcada (mostra todas)'}</span>
             <span className="flex gap-3">
               {shown.length > 0 && shown.length < 200 && q && (

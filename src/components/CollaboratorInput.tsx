@@ -67,9 +67,9 @@ export function CollaboratorInput({ value, onChange, options }: Props) {
         {value.map((v) => {
           const isNew = !known.has(norm(v))
           return (
-            <span key={v} className={`inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-[11px] font-semibold ${isNew ? 'bg-accent/20 text-warn' : 'bg-brand/15 text-brand'}`}>
+            <span key={v} className={`inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-xs font-semibold ${isNew ? 'bg-accent/20 text-warn-ink' : 'bg-brand/15 text-brand'}`}>
               {v}
-              {isNew && <em className="text-[9px] font-bold uppercase not-italic opacity-80">novo</em>}
+              {isNew && <em className="text-xs font-bold uppercase not-italic opacity-80">novo</em>}
               <button type="button" onClick={() => onChange(value.filter((x) => x !== v))} className="grid h-4 w-4 place-items-center rounded-full hover:bg-black/15" aria-label={`Remover ${v}`}><X size={11} /></button>
             </span>
           )
@@ -106,7 +106,7 @@ export function CollaboratorInput({ value, onChange, options }: Props) {
           ))}
         </ul>
       )}
-      <p className="mt-1 text-[11px] text-muted">{value.length}/{MAX_COLLAB} · escolha na lista ou, se o colaborador não existir, use “Cadastrar novo colaborador”.</p>
+      <p className="mt-1 text-xs text-muted">{value.length}/{MAX_COLLAB} · escolha na lista ou, se o colaborador não existir, use “Cadastrar novo colaborador”.</p>
     </div>
   )
 }

@@ -130,7 +130,7 @@ function SnapshotModal({ title, onClose }: { title: string; onClose: () => void 
             <div className="flex items-center gap-2"><Loader2 className="animate-spin" size={18} /> {progress || 'Gerando imagem em alta resolução…'}</div>
           </div>
         )}
-        {err && <p role="alert" className="py-10 text-center text-sm text-bad">{err}</p>}
+        {err && <p role="alert" className="py-10 text-center text-sm text-bad-ink">{err}</p>}
         {shots && cur && (
           <>
             <div className="relative overflow-hidden rounded-xl border border-line bg-bg">

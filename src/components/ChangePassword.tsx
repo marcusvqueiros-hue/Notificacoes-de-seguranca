@@ -81,19 +81,19 @@ function PasswordForm({ dark, onDone, submitLabel }: { dark?: boolean; onDone: (
             <div className="flex flex-1 gap-1">
               {[0, 1, 2, 3].map((i) => <span key={i} className="h-1.5 flex-1 rounded-full transition-colors" style={{ background: i < sc || (sc === 4 && i < 4) ? LEVEL[sc].c : dark ? 'rgba(255,255,255,.12)' : 'var(--border)' }} />)}
             </div>
-            <span className="text-[11px] font-semibold" style={{ color: LEVEL[sc].c }}>{LEVEL[sc].t}</span>
+            <span className="text-xs font-semibold" style={{ color: LEVEL[sc].c }}>{LEVEL[sc].t}</span>
           </div>
         )}
       </label>
       <label className="block"><span className={label}>Confirmar nova senha</span>{pw(p2, setP2, 'new-password', 'Repita a nova senha')}</label>
 
-      <ul className={`space-y-1 text-[11px] ${dark ? 'text-white/50' : 'text-muted'}`}>
+      <ul className={`space-y-1 text-xs ${dark ? 'text-white/50' : 'text-muted'}`}>
         {[
           { t: 'Mínimo de 8 caracteres', ok: p1.length >= 8 },
           { t: 'Diferente da senha atual', ok: p1.length > 0 && p1 !== oldPass },
           { t: 'As duas senhas conferem', ok: match },
         ].map((r) => (
-          <li key={r.t} className={`flex items-center gap-1.5 ${r.ok ? 'text-good' : ''}`}>
+          <li key={r.t} className={`flex items-center gap-1.5 ${r.ok ? 'text-good-ink' : ''}`}>
             <Check size={12} className={r.ok ? 'opacity-100' : 'opacity-30'} /> {r.t}
           </li>
         ))}

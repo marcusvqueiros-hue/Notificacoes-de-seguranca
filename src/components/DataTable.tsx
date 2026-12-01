@@ -11,6 +11,9 @@ export interface Col<T> {
   width?: string
 }
 
+/** Linhas mostradas por vez: listas grandes aparecem em lotes para a tela não pesar. */
+const PAGE = 100
+
 export function DataTable<T>({
   rows, cols, defaultSort, onRow, rowKey, maxH = 460, activeRow,
 }: {
@@ -24,6 +27,7 @@ export function DataTable<T>({
   activeRow?: (r: T) => boolean
 }) {
   const [sort, setSort] = useState(defaultSort)
+  const [limit, setLimit] = useState(PAGE)
   const sorted = useMemo(() => {
     const c = cols.find((x) => x.key === sort?.key)
     if (!c?.sort) return rows
@@ -63,7 +67,7 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {sorted.map((r) => (
+            {sorted.slice(0, limit).map((r) => (
               <tr
                 key={rowKey(r)}
                 onClick={() => onRow?.(r)}
@@ -90,7 +94,17 @@ export function DataTable<T>({
           )}
         </table>
       </div>
-      <div className="px-3 py-2 text-xs text-muted">{sorted.length} registros · role para ver todos</div>
+      <div className="flex flex-wrap items-center gap-3 px-3 py-2 text-xs text-muted">
+        {sorted.length > limit ? (
+          <>
+            <span>Mostrando {limit} de {sorted.length} registros</span>
+            <button type="button" className="btn !px-3 !py-1 text-xs" onClick={() => setLimit((l) => l + PAGE)}>Mostrar mais {Math.min(PAGE, sorted.length - limit)}</button>
+            <button type="button" className="tap font-semibold text-brand hover:underline" onClick={() => setLimit(sorted.length)}>Mostrar todos</button>
+          </>
+        ) : (
+          <span>{sorted.length} registros{sorted.length > 12 ? ' · role para ver todos' : ''}</span>
+        )}
+      </div>
     </div>
   )
 }

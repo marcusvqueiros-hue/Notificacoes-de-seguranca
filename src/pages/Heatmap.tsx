@@ -131,7 +131,7 @@ export function Heatmap() {
               <Search size={14} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
               <input className="input !pl-9" placeholder={`Buscar ${mode}…`} aria-label={`Buscar ${mode}`} value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
-            <div className="ml-auto flex items-center gap-2 text-[11px] text-muted" aria-hidden>
+            <div className="ml-auto flex items-center gap-2 text-xs text-muted" aria-hidden>
               menos
               <span className="h-2.5 w-24 rounded-full" style={{ background: 'linear-gradient(90deg, color-mix(in srgb, var(--brand) 22%, var(--surface-2)), var(--brand))' }} />
               {data.max ? `${fmtNum(data.max)}` : 'mais'}
@@ -143,7 +143,7 @@ export function Heatmap() {
           ) : (
             <div className="max-h-[max(420px,calc(100vh-320px))] overflow-auto rounded-xl border border-line" role="table" aria-label={`Itens notificados por mês, por ${mode}`} onScroll={hide} onMouseLeave={hide}>
               <div className="min-w-max" style={{ minWidth: 190 + data.months.length * 36 + 56 }}>
-                <div role="row" className="sticky top-0 z-20 grid gap-1 border-b border-line bg-surface px-2 py-2 text-[11px] font-semibold text-muted" style={{ gridTemplateColumns: cols }}>
+                <div role="row" className="sticky top-0 z-20 grid gap-1 border-b border-line bg-surface px-2 py-2 text-xs font-semibold text-muted" style={{ gridTemplateColumns: cols }}>
                   <div role="columnheader" className="sticky left-0 z-10 bg-surface pl-1 capitalize">{mode}</div>
                   {data.months.map((m) => <div role="columnheader" key={m} className="text-center">{m}</div>)}
                   <div role="columnheader" className="text-center">Total</div>
@@ -176,7 +176,7 @@ export function Heatmap() {
                               onMouseLeave={c ? hide : undefined}
                               onFocus={c ? show(r.key, i) : undefined}
                               onBlur={c ? hide : undefined}
-                              className={`grid h-7 place-items-center rounded-md bg-surface2 text-[11px] font-semibold tabular-nums ${c ? 'cursor-help outline-none transition hover:ring-2 hover:ring-ink/60 focus-visible:ring-2 focus-visible:ring-ink/60' : ''}`}
+                              className={`grid h-7 place-items-center rounded-md bg-surface2 text-xs font-semibold tabular-nums ${c ? 'cursor-help outline-none transition hover:ring-2 hover:ring-ink/60 focus-visible:ring-2 focus-visible:ring-ink/60' : ''}`}
                               style={c ? { background: `color-mix(in srgb, var(--brand) ${Math.round(22 + 78 * t)}%, var(--surface-2))`, color: t > 0.55 ? '#fff' : undefined } : undefined}
                             >
                               {c || ''}
@@ -202,7 +202,7 @@ export function Heatmap() {
               </div>
             </div>
           )}
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {fmtNum(shown.length)} de {fmtNum(data.rows.length)} {noun}
             {mode === 'colaborador' && data.semColab > 0 && <> · {fmtNum(data.semColab)} itens sem colaborador cadastrado não aparecem aqui</>}
           </p>
@@ -212,18 +212,18 @@ export function Heatmap() {
       {tip && tipData && tipStyle && createPortal(
         <div role="tooltip" style={{ ...tipStyle, width: TIP_W }} className="pointer-events-none fixed z-[60] rounded-xl border border-line bg-surface p-3 text-xs shadow-2xl">
           <p className="font-display text-sm font-bold leading-tight">{tip.key}</p>
-          <p className="mb-2 text-[11px] text-muted">
+          <p className="mb-2 text-xs text-muted">
             {tip.i != null ? MESES[tip.i] : 'Ano todo'} · {fmtNum(tipData.n)} {tipData.n === 1 ? 'item notificado' : 'itens notificados'} · {fmtNum(tipData.list.length)} {tipData.list.length === 1 ? 'não conformidade' : 'não conformidades'}
           </p>
           <ul className="space-y-1.5">
             {tipData.list.slice(0, TIP_MAX_ITEMS).map(([nc, n]) => (
               <li key={nc} className="flex items-start gap-2">
-                <span className="mt-px min-w-6 shrink-0 rounded-md bg-brand/15 px-1.5 py-0.5 text-center text-[11px] font-bold tabular-nums text-brand">{n}×</span>
+                <span className="mt-px min-w-6 shrink-0 rounded-md bg-brand/15 px-1.5 py-0.5 text-center text-xs font-bold tabular-nums text-brand">{n}×</span>
                 <span className="leading-snug">{nc}</span>
               </li>
             ))}
           </ul>
-          {tipData.list.length > TIP_MAX_ITEMS && <p className="mt-2 text-[11px] text-muted">+ {tipData.list.length - TIP_MAX_ITEMS} outras não conformidades</p>}
+          {tipData.list.length > TIP_MAX_ITEMS && <p className="mt-2 text-xs text-muted">+ {tipData.list.length - TIP_MAX_ITEMS} outras não conformidades</p>}
         </div>,
         document.body,
       )}

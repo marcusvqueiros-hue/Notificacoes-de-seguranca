@@ -7,7 +7,7 @@ export interface Pal {
   muted: string; text: string; line: string; surface: string
 }
 
-const axisText = (p: Pal) => ({ color: p.muted, fontSize: 11 })
+const axisText = (p: Pal) => ({ color: p.muted, fontSize: 12 })
 const split = (p: Pal) => ({ lineStyle: { color: p.line, type: 'dashed' as const, opacity: 0.7 } })
 
 const grad = (c1: string, c2: string, horizontal = false) => ({
@@ -55,7 +55,7 @@ export function stackedOption(p: Pal, g: Group[], selected: string[]): EChartsCo
   const dim = (k: string) => (selected.length && !selected.includes(k) ? 0.28 : 1)
   return {
     grid: { left: 8, right: 8, top: 30, bottom: 4, containLabel: true },
-    legend: { top: 0, right: 4, data: ['Tratados', 'Em tratamento'], textStyle: { color: p.muted, fontSize: 11 }, itemWidth: 10, itemHeight: 10, icon: 'roundRect' },
+    legend: { top: 0, right: 4, data: ['Tratados', 'Em tratamento'], textStyle: { color: p.muted, fontSize: 12 }, itemWidth: 10, itemHeight: 10, icon: 'roundRect' },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     xAxis: { type: 'category', data: cats, axisLine: { lineStyle: { color: p.line } }, axisTick: { show: false }, axisLabel: { ...axisText(p), color: p.text, fontWeight: 600 } },
     yAxis: { type: 'value', splitLine: split(p), axisLabel: axisText(p) },
@@ -89,7 +89,7 @@ export function donutOption(p: Pal, g: Group[], by: 'itens' | 'valor', selected:
   const colors = [p.brand, p.accent, '#8b5cf6', '#06b6d4', '#22c55e', '#f97316', '#ec4899', '#64748b', '#eab308']
   return {
     tooltip: { trigger: 'item', formatter: (x: { name: string; value: number; percent: number }) => `<b>${x.name}</b><br/>${(by === 'valor' ? fmtBRL : fmtNum)(x.value)} · ${x.percent}%` },
-    legend: { orient: 'vertical', right: 4, top: 'middle', textStyle: { color: p.text, fontSize: 11 }, itemWidth: 10, itemHeight: 10, icon: 'circle' },
+    legend: { orient: 'vertical', right: 4, top: 'middle', textStyle: { color: p.text, fontSize: 12 }, itemWidth: 10, itemHeight: 10, icon: 'circle' },
     series: [{
       type: 'pie', radius: ['46%', '68%'], center: ['38%', '50%'], padAngle: 2, itemStyle: { borderRadius: 8, borderColor: p.surface, borderWidth: 2 }, avoidLabelOverlap: true, minShowLabelAngle: 6,
       label: { show: true, color: p.text, fontSize: 11, fontWeight: 600, lineHeight: 15, formatter: (x: { value: number; percent: number }) => `${by === 'valor' ? fmtBRL(x.value) : fmtNum(x.value)}

@@ -59,7 +59,7 @@ function RecordForm({ initial, pdfNums, obsMap, onSaved, onDone }: {
   const prazoMsg = f.tratado ? (
     <span className="text-muted">Notificação tratada: não vence.</span>
   ) : venc ? (
-    <span className={atraso ? 'font-semibold text-bad' : 'text-muted'}>
+    <span className={atraso ? 'font-semibold text-bad-ink' : 'text-muted'}>
       Vence em {fmtDate(venc)} ({f.dias} {f.dias === 1 ? 'dia útil' : 'dias úteis'} contando o dia do lançamento, sem sábados, domingos e feriados nacionais)
       {atraso > 0 && ` · vencida há ${atraso} ${atraso === 1 ? 'dia útil' : 'dias úteis'}`}
     </span>
@@ -133,7 +133,7 @@ function RecordForm({ initial, pdfNums, obsMap, onSaved, onDone }: {
       <Field label="Nº da inspeção"><input type="number" className="input" value={f.inspecao ?? ''} onChange={(e) => set('inspecao', e.target.value ? Number(e.target.value) : null)} /></Field>
       <Field label="Inspetor"><input list="dl-insp" className="input" value={f.inspetor} onChange={(e) => set('inspetor', e.target.value.toUpperCase())} /></Field>
       {auto && (
-        <p className="col-span-2 -mt-1 text-[11px] text-good md:col-span-4" role="status">
+        <p className="col-span-2 -mt-1 text-xs text-good-ink md:col-span-4" role="status">
           Dados preenchidos a partir da notificação {auto.numero} ({auto.itens} {auto.itens === 1 ? 'item já cadastrado' : 'itens já cadastrados'}): data, inspeção, inspetor, equipe, base, gerência, coordenador e processo. Pode alterar qualquer campo.
         </p>
       )}
@@ -165,7 +165,7 @@ function RecordForm({ initial, pdfNums, obsMap, onSaved, onDone }: {
       </Field>
       <Field label="Data de lançamento"><input type="date" className="input" value={f.dataLancamento ?? ''} onChange={(e) => set('dataLancamento', e.target.value || null)} /></Field>
       <Field label="Prazo (dias úteis)"><input type="number" min={0} className="input" value={f.dias ?? ''} onChange={(e) => set('dias', e.target.value ? Number(e.target.value) : null)} /></Field>
-      <p className="col-span-2 -mt-1 text-[11px] md:col-span-4" aria-live="polite">{prazoMsg}</p>
+      <p className="col-span-2 -mt-1 text-xs md:col-span-4" aria-live="polite">{prazoMsg}</p>
       <div className="col-span-2 md:col-span-4">
         <Field label="Colaboradores / eletricistas">
           <CollaboratorInput value={elet} onChange={setElet} options={opt.colab} />
@@ -190,7 +190,7 @@ function RecordForm({ initial, pdfNums, obsMap, onSaved, onDone }: {
             onChange={(e) => setObs(e.target.value)}
           />
         </Field>
-        <p className="mt-1 text-[11px] text-muted">
+        <p className="mt-1 text-xs text-muted">
           {obs.length}/4000 · vale só para este item (esta não conformidade)
           {obsMeta?.por && <> · última edição por {obsMeta.por}{obsMeta.em ? ` em ${new Date(obsMeta.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</>}
         </p>
@@ -305,7 +305,7 @@ export function Records() {
         if (!v) return <span className="text-muted/40" title="Sem data de lançamento ou prazo">—</span>
         const late = isVencida(r, hoje)
         return (
-          <span className={late ? 'font-bold text-bad' : r.tratado ? 'text-muted' : ''} title={late ? `Vencida há ${diasAtraso(r, hoje)} dia(s) útil(eis)` : undefined}>
+          <span className={late ? 'font-bold text-bad-ink' : r.tratado ? 'text-muted' : ''} title={late ? `Vencida há ${diasAtraso(r, hoje)} dia(s) útil(eis)` : undefined}>
             {fmtDate(v)}{late && ' ⚠'}
           </span>
         )
@@ -322,13 +322,13 @@ export function Records() {
           const nome = kind === 'resposta' ? 'resposta' : 'notificação'
           return (
             <button
-              className={`inline-flex items-center gap-1 rounded-lg p-1.5 ${kind === 'resposta' ? 'text-good hover:bg-good/10' : 'text-info hover:bg-info/10'}`}
+              className={`inline-flex items-center gap-1 rounded-lg p-1.5 ${kind === 'resposta' ? 'text-good-ink hover:bg-good/10' : 'text-info-ink hover:bg-info/10'}`}
               aria-label={`Abrir ${c > 1 ? `os ${c} arquivos` : 'o arquivo'} da ${nome} ${r.notificacao}`}
               title={c > 1 ? `${c} arquivos da ${nome}` : `Abrir arquivo da ${nome} (PDF ou imagem)`}
               onClick={(e) => { e.stopPropagation(); void openAnexosOf(kind === 'resposta' ? { kind, item: r.id } : { kind, numero: r.notificacao! }, `${kind === 'resposta' ? 'Resposta do item' : 'Arquivos da notificação'} ${r.notificacao ?? ''} · ${short(r.naoConformidade, 60)}`) }}
             >
               {kind === 'resposta' ? <MessageSquareReply size={15} /> : <FileText size={15} />}
-              {c > 1 && <span className="text-[11px] font-bold">{c}</span>}
+              {c > 1 && <span className="text-xs font-bold">{c}</span>}
             </button>
           )
         },
@@ -346,7 +346,7 @@ export function Records() {
       render: (r: Notificacao) => (
         <span className="inline-flex gap-1">
           <button className="rounded-lg p-1.5 text-muted hover:bg-surface2 hover:text-ink" aria-label="Editar" onClick={(e) => { e.stopPropagation(); setEdit(r) }}><Pencil size={14} /></button>
-          <button className="rounded-lg p-1.5 text-muted hover:bg-bad/10 hover:text-bad" aria-label="Excluir" onClick={(e) => { e.stopPropagation(); setDel(r) }}><Trash2 size={14} /></button>
+          <button className="rounded-lg p-1.5 text-muted hover:bg-bad/10 hover:text-bad-ink" aria-label="Excluir" onClick={(e) => { e.stopPropagation(); setDel(r) }}><Trash2 size={14} /></button>
         </span>
       ),
     }] : []),
@@ -445,9 +445,9 @@ export function Records() {
           <div className="space-y-3 text-sm">
             <p>A última importação gravou <b>{fmtNum(cleanup.batch)}</b> itens, mas <b>{fmtNum(cleanup.dup.length + cleanup.fills.length)}</b> deles já estavam cadastrados.</p>
             <ul className="list-disc space-y-1 pl-5 text-xs text-muted">
-              <li><b className="text-bad">{fmtNum(cleanup.dup.length)}</b> repetidos serão <b>removidos</b> (o cadastro original, com suas edições, é mantido).</li>
+              <li><b className="text-bad-ink">{fmtNum(cleanup.dup.length)}</b> repetidos serão <b>removidos</b> (o cadastro original, com suas edições, é mantido).</li>
               {cleanup.fills.length > 0 && <li><b>{fmtNum(cleanup.fills.length)}</b> serão mesclados: o item antigo recebe o nº da notificação que a planilha trouxe.</li>}
-              <li><b className="text-good">{fmtNum(cleanup.novos)}</b> são notificações novas e <b>permanecem</b>.</li>
+              <li><b className="text-good-ink">{fmtNum(cleanup.novos)}</b> são notificações novas e <b>permanecem</b>.</li>
             </ul>
             <p className="text-xs text-muted">A comparação usa nº da notificação, data, equipe e não conformidade. Esta ação não pode ser desfeita.</p>
             <div className="flex justify-end gap-2 pt-2">

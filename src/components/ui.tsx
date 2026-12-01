@@ -65,7 +65,7 @@ export function KpiCard(p: {
     >
       <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full opacity-20 blur-2xl" style={{ background: p.color }} />
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold tracking-wider text-muted uppercase">{p.label}</span>
+        <span className="text-xs font-semibold tracking-wider text-muted uppercase">{p.label}</span>
         <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: `color-mix(in srgb, ${p.color} 16%, transparent)`, color: p.color }}>
           {p.icon}
         </span>
@@ -74,7 +74,7 @@ export function KpiCard(p: {
         <Counter value={p.value} format={p.format} />
       </div>
       <div className="mt-2 flex items-end justify-between gap-3">
-        <span className="text-[11px] text-muted">{p.hint}</span>
+        <span className="text-xs text-muted">{p.hint}</span>
         {p.spark && <div className="w-20 shrink-0"><Sparkline data={p.spark} color={p.color} /></div>}
       </div>
     </motion.button>
@@ -105,8 +105,8 @@ export function Panel({
     >
       <header className="flex items-start justify-between gap-3 px-4 pt-3.5 pb-1">
         <div>
-          <h3 className="font-display text-sm font-semibold tracking-tight">{title}</h3>
-          {subtitle && <p className="text-[11px] text-muted">{subtitle}</p>}
+          <h2 className="font-display text-sm font-semibold tracking-tight">{title}</h2>
+          {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
         </div>
         {action}
       </header>
@@ -115,26 +115,47 @@ export function Panel({
   )
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  const box = useRef<HTMLDivElement>(null)
+  const downOnBackdrop = useRef(false)
+  const close = useRef(onClose)
+  close.current = onClose
   useEffect(() => {
     if (!open) return
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const before = document.activeElement as HTMLElement | null
+    // foco entra na janela (primeiro campo, se houver) e volta ao botão que a abriu quando ela fecha
+    const t = setTimeout(() => (box.current?.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea') ?? box.current)?.focus(), 60)
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { close.current(); return }
+      if (e.key !== 'Tab' || !box.current) return
+      const items = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null)
+      if (!items.length) { e.preventDefault(); return }
+      const first = items[0], last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
     addEventListener('keydown', h)
-    return () => removeEventListener('keydown', h)
-  }, [open, onClose])
+    return () => { clearTimeout(t); removeEventListener('keydown', h); before?.focus?.() }
+  }, [open])
   // portal: o cabeçalho tem backdrop-filter, que prenderia um elemento fixed dentro dele
   return createPortal(
     <>
       {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 backdrop-blur-sm" onMouseDown={onClose}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 backdrop-blur-sm"
+          onMouseDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget }}
+          onClick={(e) => { if (downOnBackdrop.current && e.target === e.currentTarget) onClose() }}
+        >
           <motion.div
+            ref={box}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            onMouseDown={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal
             aria-label={title}
-            className={`card max-h-[92vh] w-full overflow-auto ${wide ? 'max-w-3xl' : 'max-w-md'}`}
+            className={`card max-h-[92vh] w-full overflow-auto outline-none ${wide ? 'max-w-3xl' : 'max-w-md'}`}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface px-5 py-3.5">
               <h2 className="font-display text-base font-semibold">{title}</h2>

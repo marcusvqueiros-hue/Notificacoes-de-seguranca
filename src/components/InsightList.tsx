@@ -49,7 +49,7 @@ export function InsightList({ items, cols = 'md:grid-cols-2 2xl:grid-cols-4' }: 
               <span className="text-ink">{it.title}</span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted">{it.text}</p>
-            {f && <span data-snap-ignore="1" className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-brand"><MousePointerClick size={11} /> Clique para filtrar</span>}
+            {f && <span data-snap-ignore="1" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand"><MousePointerClick size={11} /> Clique para filtrar</span>}
           </motion.div>
         )
       })}

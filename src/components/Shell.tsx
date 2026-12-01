@@ -56,7 +56,7 @@ function FilterGroup({ k, label, searchable }: { k: FilterKey; label: string; se
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between rounded-lg px-1 py-1.5 text-xs font-semibold text-muted hover:text-ink">
         <span className="flex items-center gap-2">
           {label}
-          {selected.length > 0 && <span className="rounded-full bg-brand px-1.5 text-[10px] text-white">{selected.length}</span>}
+          {selected.length > 0 && <span className="rounded-full bg-brand px-1.5 text-xs text-white">{selected.length}</span>}
         </span>
         <ChevronDown size={14} className={`transition ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -78,13 +78,13 @@ function FilterGroup({ k, label, searchable }: { k: FilterKey; label: string; se
                     onClick={() => toggle(k, o)}
                     aria-pressed={on}
                     title={long ? o : undefined}
-                    className={`border text-[11px] font-medium transition ${long ? 'w-full rounded-lg px-2.5 py-1.5 text-left leading-snug' : 'rounded-full px-2.5 py-1'} ${on ? 'border-transparent bg-brand text-white shadow-md' : 'border-line bg-surface2 text-ink hover:border-brand'}`}
+                    className={`border text-xs font-medium transition ${long ? 'w-full rounded-lg px-2.5 py-1.5 text-left leading-snug' : 'rounded-full px-2.5 py-1'} ${on ? 'border-transparent bg-brand text-white shadow-md' : 'border-line bg-surface2 text-ink hover:border-brand'}`}
                   >
                     {o}
                   </button>
                 )
               })}
-              {!shown.length && <span className="px-1 text-[11px] text-muted">Sem opções</span>}
+              {!shown.length && <span className="px-1 text-xs text-muted">Sem opções</span>}
             </div>
           </motion.div>
         )}
@@ -123,7 +123,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-3 px-4 py-4">
               <div className="leading-tight">
                 <BrandLogo height={30} onDark={theme === 'dark'} />
-                <div className="mt-1 text-[11px] font-semibold tracking-wide text-muted">Notificações</div>
+                <div className="mt-1 text-xs font-semibold tracking-wide text-muted">Notificações</div>
               </div>
               <button className="ml-auto rounded-lg p-1.5 text-muted hover:bg-surface2 lg:hidden" onClick={toggleSidebar} aria-label="Fechar menu"><X size={18} /></button>
             </div>
@@ -143,24 +143,24 @@ export function Shell({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="mt-4 flex items-center justify-between px-4">
-              <span className="text-[11px] font-bold tracking-wider text-muted uppercase">Filtros</span>
+              <span className="text-xs font-bold tracking-wider text-muted uppercase">Filtros</span>
               {active.length > 0 && (
-                <button onClick={clearFilters} className="flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline"><FilterX size={12} /> Limpar ({active.length})</button>
+                <button onClick={clearFilters} className="flex items-center gap-1 text-xs font-semibold text-brand hover:underline"><FilterX size={12} /> Limpar ({active.length})</button>
               )}
             </div>
             <div className="mt-1 min-h-0 flex-1 overflow-y-auto px-4 pb-4">
               {FILTER_DEFS.map((f) => <FilterGroup key={f.key} k={f.key} label={f.label} searchable={f.searchable} />)}
             </div>
 
-            <div className="border-t border-line px-4 pt-2 text-center text-[10px] text-muted">Desenvolvido por Marcus Vinicius Silva Queiros</div>
+            <div className="border-t border-line px-4 pt-2 text-center text-xs text-muted">Desenvolvido por Marcus Vinicius Silva Queiros</div>
             <div className="flex items-center gap-3 px-4 py-3">
               <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand to-accent text-sm font-bold text-white">{session?.nome[0]}</div>
               <div className="min-w-0 flex-1 leading-tight">
                 <div className="truncate text-sm font-semibold">{session?.nome}</div>
-                <div className="text-[11px] text-muted">{session?.role === 'admin' ? 'Administrador' : 'Visualização'}</div>
+                <div className="text-xs text-muted">{session?.role === 'admin' ? 'Administrador' : 'Visualização'}</div>
               </div>
               <button onClick={() => setPwd(true)} className="rounded-lg p-2 text-muted hover:bg-surface2 hover:text-ink" aria-label="Alterar minha senha" title="Alterar minha senha"><KeyRound size={18} /></button>
-              <button onClick={signOut} className="rounded-lg p-2 text-muted hover:bg-surface2 hover:text-bad" aria-label="Sair" title="Sair"><LogOut size={18} /></button>
+              <button onClick={signOut} className="rounded-lg p-2 text-muted hover:bg-surface2 hover:text-bad-ink" aria-label="Sair" title="Sair"><LogOut size={18} /></button>
             </div>
           </motion.aside>
         )}
@@ -186,7 +186,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             {page !== 'users' && <SnapshotButton title={NAV.find((n) => n.id === page)?.label ?? ''} />}
-            <button className="btn" onClick={toggleFull} title="Tela cheia">
+            <button className="btn !hidden sm:!inline-flex" onClick={toggleFull} title="Tela cheia">
               {full ? <Minimize size={18} /> : <Maximize size={18} />}
               <span className="hidden sm:inline">{full ? 'Sair da tela cheia' : 'Tela cheia'}</span>
             </button>

@@ -19,7 +19,7 @@ const RANK_MAX = 520 // altura máxima do painel antes de rolar
 const rankH = (n: number) => Math.max(200, n * ROW_H + 8)
 
 export const Badge = ({ ok }: { ok: boolean }) => (
-  <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${ok ? 'bg-good/15 text-good' : 'bg-bad/15 text-bad'}`}>{ok ? 'SIM' : 'NÃO'}</span>
+  <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${ok ? 'bg-good/15 text-good-ink' : 'bg-bad/15 text-bad-ink'}`}>{ok ? 'SIM' : 'NÃO'}</span>
 )
 
 export function Overview() {
@@ -50,7 +50,7 @@ export function Overview() {
     { key: 'nc', label: 'Não conformidade', render: (r) => <span title={r.naoConformidade}>{short(r.naoConformidade, 70)}</span> },
     { key: 'l', label: 'Lançamento', align: 'center', render: (r) => fmtDate(r.lancamento), sort: (r) => r.lancamento },
     { key: 'v', label: 'Venceu em', align: 'center', render: (r) => fmtDate(r.vencimento), sort: (r) => r.vencimento },
-    { key: 'a', label: 'Atraso', align: 'center', render: (r) => <span className="inline-flex rounded-full bg-bad/15 px-2 py-0.5 text-[11px] font-bold text-bad">{r.atraso} {r.atraso === 1 ? 'dia útil' : 'dias úteis'}</span>, sort: (r) => r.atraso },
+    { key: 'a', label: 'Atraso', align: 'center', render: (r) => <span className="inline-flex rounded-full bg-bad/15 px-2 py-0.5 text-xs font-bold text-bad-ink">{r.atraso} {r.atraso === 1 ? 'dia útil' : 'dias úteis'}</span>, sort: (r) => r.atraso },
     { key: 'm', label: 'Multa', align: 'right', render: (r) => fmtBRL(r.valor), sort: (r) => r.valor, total: fmtBRL(venc.list.reduce((a, r) => a + r.valor, 0)) },
   ]
 
@@ -85,7 +85,7 @@ export function Overview() {
         action={
           <div className="flex items-center gap-2" data-snap-ignore="1">
             {isAdmin && <button className="text-xs font-semibold text-brand hover:underline" onClick={() => setPage('records')}>Abrir Notificações →</button>}
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${venc.list.length ? 'bg-bad/15 text-bad' : 'bg-good/15 text-good'}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${venc.list.length ? 'bg-bad/15 text-bad-ink' : 'bg-good/15 text-good-ink'}`}>
               <AlarmClockOff size={13} /> {venc.list.length ? `${fmtNum(venc.list.length)} ${venc.list.length === 1 ? 'vencida' : 'vencidas'}` : 'Nenhuma vencida'}
             </span>
           </div>
@@ -97,7 +97,7 @@ export function Overview() {
           <p className="px-3 py-4 text-sm text-muted">Nenhuma notificação em tratamento está com o prazo vencido.</p>
         )}
         {venc.semPrazo > 0 && (
-          <p className="px-3 pb-2 text-[11px] text-muted">
+          <p className="px-3 pb-2 text-xs text-muted">
             {fmtNum(venc.semPrazo)} {venc.semPrazo === 1 ? 'item em tratamento está' : 'itens em tratamento estão'} sem data de lançamento ou prazo e não entram nesta conta.
           </p>
         )}
@@ -107,7 +107,7 @@ export function Overview() {
         <div>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-display text-sm font-bold">Insights automáticos</h2>
-            <button data-snap-ignore="1" className="text-xs font-semibold text-brand hover:underline" onClick={() => setPage('insights')}>Ver todos →</button>
+            <button data-snap-ignore="1" className="tap text-xs font-semibold text-brand hover:underline" onClick={() => setPage('insights')}>Ver todos →</button>
           </div>
           <InsightList items={insights} />
         </div>

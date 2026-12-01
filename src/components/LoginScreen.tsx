@@ -131,11 +131,11 @@ export function LoginScreen() {
             </motion.button>
           </form>
 
-          <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-white/40">
+          <div className="mt-6 flex items-center justify-center gap-2 text-xs text-white/40">
             <ShieldCheck size={13} /> Sessão protegida · expira em 12 horas
           </div>
         </motion.div>
-        <p className="mt-4 text-center text-[11px] leading-relaxed text-white/35">CGB Energia · SESMT<br />Desenvolvido por Marcus Vinicius Silva Queiros</p>
+        <p className="mt-4 text-center text-xs leading-relaxed text-white/35">CGB Energia · SESMT<br />Desenvolvido por Marcus Vinicius Silva Queiros</p>
       </motion.div>
     </div>
   )
