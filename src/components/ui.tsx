@@ -117,6 +117,9 @@ export function Panel({
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+/** Janelas abertas, na ordem: só a de cima responde a Esc/Tab (ex.: pedido de senha sobre um formulário). */
+const modalStack: object[] = []
+
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const downOnBackdrop = useRef(false)
@@ -127,7 +130,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     const before = document.activeElement as HTMLElement | null
     // foco entra na janela (primeiro campo, se houver) e volta ao botão que a abriu quando ela fecha
     const t = setTimeout(() => (box.current?.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea') ?? box.current)?.focus(), 60)
+    const me = {}
+    modalStack.push(me)
     const h = (e: KeyboardEvent) => {
+      if (modalStack[modalStack.length - 1] !== me) return
       if (e.key === 'Escape') { close.current(); return }
       if (e.key !== 'Tab' || !box.current) return
       const items = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null)
@@ -137,7 +143,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
     }
     addEventListener('keydown', h)
-    return () => { clearTimeout(t); removeEventListener('keydown', h); before?.focus?.() }
+    return () => { modalStack.splice(modalStack.indexOf(me), 1); clearTimeout(t); removeEventListener('keydown', h); before?.focus?.() }
   }, [open])
   // portal: o cabeçalho tem backdrop-filter, que prenderia um elemento fixed dentro dele
   return createPortal(

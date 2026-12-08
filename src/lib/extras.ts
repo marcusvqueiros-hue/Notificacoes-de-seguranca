@@ -1,4 +1,4 @@
-import { supabase } from './data'
+import { supabase, withSession } from './data'
 
 /** Anexos (PDF ou imagem JPG/PNG) da notificação (por Nº) e da resposta (por item) e observação de cada item. Somente administradores. */
 export const PDF_MAX_BYTES = 4 * 1024 * 1024
@@ -37,8 +37,8 @@ export const fileToBase64 = (f: File) =>
 export async function anexoContagem(token: string, kind: PdfKind): Promise<Record<string, number>> {
   if (supabase) {
     const { data, error } = kind === 'resposta'
-      ? await supabase.rpc('resp_item_contagem', { p_token: token })
-      : await supabase.rpc('anexo_contagem', { p_token: token, p_tipo: 'notificacao' })
+      ? await withSession(token, (t) => supabase!.rpc('resp_item_contagem', { p_token: t }))
+      : await withSession(token, (t) => supabase!.rpc('anexo_contagem', { p_token: t, p_tipo: 'notificacao' }))
     if (error) throw new Error(error.message)
     return Object.fromEntries(Object.entries(data as Record<string, number>).map(([k, v]) => [k, Number(v)]))
   }
@@ -50,8 +50,8 @@ export async function anexoContagem(token: string, kind: PdfKind): Promise<Recor
 export async function anexoList(token: string, ref: AnexoRef): Promise<Anexo[]> {
   if (supabase) {
     const { data, error } = ref.kind === 'resposta'
-      ? await supabase.rpc('resp_item_list', { p_token: token, p_item: ref.item })
-      : await supabase.rpc('anexo_list', { p_token: token, p_numero: ref.numero, p_tipo: 'notificacao' })
+      ? await withSession(token, (t) => supabase!.rpc('resp_item_list', { p_token: t, p_item: ref.item }))
+      : await withSession(token, (t) => supabase!.rpc('anexo_list', { p_token: t, p_numero: ref.numero, p_tipo: 'notificacao' }))
     if (error) throw new Error(error.message)
     return data as Anexo[]
   }
@@ -62,8 +62,8 @@ export async function anexoSave(token: string, ref: AnexoRef, file: File) {
   const base64 = await fileToBase64(file)
   if (supabase) {
     const { error } = ref.kind === 'resposta'
-      ? await supabase.rpc('resp_item_save', { p_token: token, p_item: ref.item, p_nome: file.name, p_base64: base64 })
-      : await supabase.rpc('anexo_save', { p_token: token, p_numero: ref.numero, p_tipo: 'notificacao', p_nome: file.name, p_base64: base64 })
+      ? await withSession(token, (t) => supabase!.rpc('resp_item_save', { p_token: t, p_item: ref.item, p_nome: file.name, p_base64: base64 }))
+      : await withSession(token, (t) => supabase!.rpc('anexo_save', { p_token: t, p_numero: ref.numero, p_tipo: 'notificacao', p_nome: file.name, p_base64: base64 }))
     if (error) throw new Error(error.message)
     return
   }
@@ -74,7 +74,7 @@ export async function anexoSave(token: string, ref: AnexoRef, file: File) {
 
 export async function anexoGet(token: string, id: number): Promise<{ nome: string; base64: string } | null> {
   if (supabase) {
-    const { data, error } = await supabase.rpc('anexo_get', { p_token: token, p_id: id })
+    const { data, error } = await withSession(token, (t) => supabase!.rpc('anexo_get', { p_token: t, p_id: id }))
     if (error) throw new Error(error.message)
     return (data as { nome: string; base64: string } | null) ?? null
   }
@@ -84,7 +84,7 @@ export async function anexoGet(token: string, id: number): Promise<{ nome: strin
 
 export async function anexoDelete(token: string, id: number) {
   if (supabase) {
-    const { error } = await supabase.rpc('anexo_delete', { p_token: token, p_id: id })
+    const { error } = await withSession(token, (t) => supabase!.rpc('anexo_delete', { p_token: t, p_id: id }))
     if (error) throw new Error(error.message)
     return
   }
@@ -136,7 +136,7 @@ export function openAttachment(p: { nome: string; base64: string }) {
 /** Observações de todos os itens, por id do item (cada item/não conformidade tem a sua). */
 export async function obsList(token: string): Promise<Record<string, Obs>> {
   if (supabase) {
-    const { data, error } = await supabase.rpc('obs_item_list', { p_token: token })
+    const { data, error } = await withSession(token, (t) => supabase!.rpc('obs_item_list', { p_token: t }))
     if (error) throw new Error(error.message)
     return data as Record<string, Obs>
   }
@@ -145,7 +145,7 @@ export async function obsList(token: string): Promise<Record<string, Obs>> {
 
 export async function obsSave(token: string, item: string, texto: string, autor: string) {
   if (supabase) {
-    const { error } = await supabase.rpc('obs_item_save', { p_token: token, p_item: item, p_texto: texto })
+    const { error } = await withSession(token, (t) => supabase!.rpc('obs_item_save', { p_token: t, p_item: item, p_texto: texto }))
     if (error) throw new Error(error.message)
     return
   }

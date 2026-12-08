@@ -40,6 +40,8 @@ interface State {
   signIn: (user: string, pass: string) => Promise<boolean>
   changePassword: (oldPass: string, newPass: string) => Promise<void>
   signOut: () => void
+  /** novo login feito pela janela de sessão expirada */
+  renewSession: (s: Session, pass: string) => void
   load: () => Promise<void>
   loadObs: () => Promise<void>
   setTheme: (t: Theme) => void
@@ -81,6 +83,12 @@ export const useStore = create<State>((set, get) => ({
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(next))
     set({ session: next, loginPass: null })
   },
+  renewSession(next, pass) {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(next))
+    const cur = get().session!
+    // mesmo perfil: não mexe no estado, para não recarregar a tela nem o formulário aberto (o token novo já é usado nas chamadas)
+    if (next.mustChange || next.role !== cur.role) set({ session: next, loginPass: next.mustChange ? pass : null })
+  },
   signOut() {
     const s = get().session
     if (s) void api.logout(s.token).catch(() => undefined)
@@ -96,7 +104,7 @@ export const useStore = create<State>((set, get) => ({
       void get().loadObs()
     } catch (e) {
       const msg = (e as Error).message
-      if (/sessão inválida/i.test(msg)) get().signOut()
+      if (/sessão (inválida|expirada)/i.test(msg)) get().signOut()
       set({ loading: false, error: msg })
     }
   },

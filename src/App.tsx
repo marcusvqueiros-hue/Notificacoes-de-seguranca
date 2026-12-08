@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from './lib/store'
 import { LoginScreen } from './components/LoginScreen'
 import { Shell } from './components/Shell'
+import { ReloginModal } from './components/ReloginModal'
 import { ChangePasswordScreen } from './components/ChangePassword'
 import { Overview } from './pages/Overview'
 
@@ -32,6 +33,7 @@ export default function App() {
   const isAdmin = session.role === 'admin'
   const view = (page === 'records' || page === 'users') && !isAdmin ? 'overview' : page
   return (
+    <>
     <Shell>
       {error && (
         <div role="alert" className="card mb-4 flex items-center justify-between gap-3 border-bad/40 p-4 text-sm">
@@ -63,5 +65,7 @@ export default function App() {
         </AnimatePresence>
       )}
     </Shell>
+    <ReloginModal />
+    </>
   )
 }

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { askRelogin, createSessionGuard } from './session'
 import type { AppUser, AppUserInput, Notificacao, NotificacaoInput, Session } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -55,6 +56,15 @@ const fromRow = (r: Row): Notificacao => ({
   criadoEm: r.created_at,
 })
 
+// ---------- sessão ----------
+const guard = createSessionGuard({
+  // obs_item_list aceita qualquer sessão válida: se ela recusar, o token não vale mais
+  isExpired: async (token) => /sessão inválida/i.test((await supabase!.rpc('obs_item_list', { p_token: token })).error?.message ?? ''),
+  askRelogin,
+})
+/** Executa uma chamada ao banco; se a sessão expirou, pede a senha e repete com o token novo. */
+export const withSession = guard.run
+
 // ---------- modo local (somente dev) ----------
 const LS_KEY = 'cgb-local-data'
 async function localLoad(): Promise<Notificacao[]> {
@@ -91,18 +101,18 @@ export async function login(user: string, pass: string): Promise<Session | null>
 
 export async function changePassword(token: string, oldPass: string, newPass: string) {
   if (supabase) {
-    const { error } = await supabase.rpc('app_change_password', { p_token: token, p_old: oldPass, p_new: newPass })
+    const { error } = await supabase.rpc('app_change_password', { p_token: guard.current(token), p_old: oldPass, p_new: newPass })
     if (error) throw new Error(error.message)
   }
 }
 
 export async function logout(token: string) {
-  if (supabase) await supabase.rpc('app_logout', { p_token: token })
+  if (supabase) await supabase.rpc('app_logout', { p_token: guard.current(token) })
 }
 
 export async function listAll(token: string): Promise<Notificacao[]> {
   if (supabase) {
-    const { data, error } = await supabase.rpc('nc_list', { p_token: token }).range(0, 19999)
+    const { data, error } = await withSession(token, (t) => supabase!.rpc('nc_list', { p_token: t }).range(0, 19999))
     if (error) throw new Error(error.message)
     return (data as Row[]).map(fromRow)
   }
@@ -111,7 +121,7 @@ export async function listAll(token: string): Promise<Notificacao[]> {
 
 export async function save(token: string, n: NotificacaoInput): Promise<Notificacao> {
   if (supabase) {
-    const { data, error } = await supabase.rpc('nc_save', { p_token: token, p: n })
+    const { data, error } = await withSession(token, (t) => supabase!.rpc('nc_save', { p_token: t, p: n }))
     if (error) throw new Error(error.message)
     return fromRow(data as Row)
   }
@@ -126,7 +136,7 @@ export async function save(token: string, n: NotificacaoInput): Promise<Notifica
 
 export async function remove(token: string, id: string) {
   if (supabase) {
-    const { error } = await supabase.rpc('nc_delete', { p_token: token, p_id: id })
+    const { error } = await withSession(token, (t) => supabase!.rpc('nc_delete', { p_token: t, p_id: id }))
     if (error) throw new Error(error.message)
     return
   }
@@ -136,7 +146,7 @@ export async function remove(token: string, id: string) {
 export async function importMany(token: string, list: NotificacaoInput[]) {
   if (supabase) {
     for (let i = 0; i < list.length; i += 150) {
-      const { error } = await supabase.rpc('nc_import', { p_token: token, p: list.slice(i, i + 150) })
+      const { error } = await withSession(token, (t) => supabase!.rpc('nc_import', { p_token: t, p: list.slice(i, i + 150) }))
       if (error) throw new Error(error.message)
     }
     return
@@ -159,7 +169,7 @@ const localUsers = (): AppUser[] => {
 
 export async function usrList(token: string): Promise<AppUser[]> {
   if (supabase) {
-    const { data, error } = await supabase.rpc('usr_list', { p_token: token })
+    const { data, error } = await withSession(token, (t) => supabase!.rpc('usr_list', { p_token: t }))
     if (error) throw new Error(error.message)
     return data as AppUser[]
   }
@@ -168,7 +178,7 @@ export async function usrList(token: string): Promise<AppUser[]> {
 
 export async function usrSave(token: string, u: AppUserInput): Promise<AppUser> {
   if (supabase) {
-    const { data, error } = await supabase.rpc('usr_save', { p_token: token, p: u })
+    const { data, error } = await withSession(token, (t) => supabase!.rpc('usr_save', { p_token: t, p: u }))
     if (error) throw new Error(error.message)
     return data as AppUser
   }
@@ -183,7 +193,7 @@ export async function usrSave(token: string, u: AppUserInput): Promise<AppUser> 
 
 export async function usrDelete(token: string, username: string) {
   if (supabase) {
-    const { error } = await supabase.rpc('usr_delete', { p_token: token, p_username: username })
+    const { error } = await withSession(token, (t) => supabase!.rpc('usr_delete', { p_token: t, p_username: username }))
     if (error) throw new Error(error.message)
     return
   }
@@ -196,7 +206,7 @@ export async function usrImport(token: string, list: AppUserInput[], reset: bool
   const total: ImportResult = { criados: 0, atualizados: 0, ignorados: 0 }
   if (supabase) {
     for (let i = 0; i < list.length; i += 40) {
-      const { data, error } = await supabase.rpc('usr_import', { p_token: token, p: list.slice(i, i + 40), p_reset: reset })
+      const { data, error } = await withSession(token, (t) => supabase!.rpc('usr_import', { p_token: t, p: list.slice(i, i + 40), p_reset: reset }))
       if (error) throw new Error(error.message)
       const r = data as ImportResult
       total.criados += r.criados; total.atualizados += r.atualizados; total.ignorados += r.ignorados
